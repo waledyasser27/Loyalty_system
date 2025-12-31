@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>التحليلات المتقدمة - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item active">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1>📈 التحليلات المتقدمة</h1>
+                <div class="header-actions">
+                    <select id="periodSelector" class="period-selector">
+                        <option value="7">آخر 7 أيام</option>
+                        <option value="30" selected>آخر 30 يوم</option>
+                        <option value="90">آخر 3 شهور</option>
+                        <option value="180">آخر 6 شهور</option>
+                        <option value="365">آخر سنة</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="refreshAnalytics()">
+                        <span>🔄 تحديث</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Growth Metrics -->
+            <div class="growth-section">
+                <h2 class="section-title">📊 معدلات النمو</h2>
+                <div class="stats-grid">
+                    <div class="stat-card growth">
+                        <div class="stat-icon blue">💰</div>
+                        <div class="stat-content">
+                            <h3>نمو المبيعات</h3>
+                            <p class="stat-value" id="salesGrowth">+0%</p>
+                            <div class="growth-details">
+                                <span class="prev-value">الشهر السابق: <strong id="prevMonthSales">0 ر.س</strong></span>
+                                <span class="curr-value">الشهر الحالي: <strong id="currMonthSales">0 ر.س</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card growth">
+                        <div class="stat-icon green">👥</div>
+                        <div class="stat-content">
+                            <h3>نمو العملاء</h3>
+                            <p class="stat-value" id="customersGrowth">+0%</p>
+                            <div class="growth-details">
+                                <span class="prev-value">الشهر السابق: <strong id="prevMonthCustomers">0</strong></span>
+                                <span class="curr-value">الشهر الحالي: <strong id="currMonthCustomers">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card growth">
+                        <div class="stat-icon purple">⭐</div>
+                        <div class="stat-content">
+                            <h3>نمو النقاط</h3>
+                            <p class="stat-value" id="pointsGrowth">+0%</p>
+                            <div class="growth-details">
+                                <span class="prev-value">الشهر السابق: <strong id="prevMonthPoints">0</strong></span>
+                                <span class="curr-value">الشهر الحالي: <strong id="currMonthPoints">0</strong></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="stat-card growth">
+                        <div class="stat-icon orange">📈</div>
+                        <div class="stat-content">
+                            <h3>متوسط قيمة المعاملة</h3>
+                            <p class="stat-value" id="avgTransactionGrowth">+0%</p>
+                            <div class="growth-details">
+                                <span class="prev-value">الشهر السابق: <strong id="prevAvgTransaction">0 ر.س</strong></span>
+                                <span class="curr-value">الشهر الحالي: <strong id="currAvgTransaction">0 ر.س</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Month Comparison -->
+            <div class="comparison-section">
+                <h2 class="section-title">📅 مقارنة شهر بشهر</h2>
+                <div class="chart-card large">
+                    <div class="chart-header">
+                        <h3>المبيعات والمعاملات - آخر 12 شهر</h3>
+                        <div class="chart-legend">
+                            <span class="legend-item blue">■ المبيعات (ر.س)</span>
+                            <span class="legend-item green">■ عدد المعاملات</span>
+                        </div>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="monthlyComparisonChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Customers -->
+            <div class="top-customers-section">
+                <h2 class="section-title">👑 أفضل 10 عملاء</h2>
+                <div class="top-customers-grid">
+                    <!-- Top 3 Podium -->
+                    <div class="podium-section">
+                        <div class="podium-card rank-2">
+                            <div class="rank-badge">🥈</div>
+                            <div class="customer-avatar">2</div>
+                            <h3 id="top2Name">---</h3>
+                            <p class="customer-phone" id="top2Phone">---</p>
+                            <div class="customer-stats-mini">
+                                <div class="stat-mini">
+                                    <span class="label">النقاط</span>
+                                    <span class="value" id="top2Points">0</span>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="label">المعاملات</span>
+                                    <span class="value" id="top2Trans">0</span>
+                                </div>
+                            </div>
+                            <div class="total-spent" id="top2Spent">0 ر.س</div>
+                        </div>
+
+                        <div class="podium-card rank-1">
+                            <div class="rank-badge gold">🥇</div>
+                            <div class="customer-avatar winner">1</div>
+                            <h3 id="top1Name">---</h3>
+                            <p class="customer-phone" id="top1Phone">---</p>
+                            <div class="customer-stats-mini">
+                                <div class="stat-mini">
+                                    <span class="label">النقاط</span>
+                                    <span class="value" id="top1Points">0</span>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="label">المعاملات</span>
+                                    <span class="value" id="top1Trans">0</span>
+                                </div>
+                            </div>
+                            <div class="total-spent" id="top1Spent">0 ر.س</div>
+                        </div>
+
+                        <div class="podium-card rank-3">
+                            <div class="rank-badge">🥉</div>
+                            <div class="customer-avatar">3</div>
+                            <h3 id="top3Name">---</h3>
+                            <p class="customer-phone" id="top3Phone">---</p>
+                            <div class="customer-stats-mini">
+                                <div class="stat-mini">
+                                    <span class="label">النقاط</span>
+                                    <span class="value" id="top3Points">0</span>
+                                </div>
+                                <div class="stat-mini">
+                                    <span class="label">المعاملات</span>
+                                    <span class="value" id="top3Trans">0</span>
+                                </div>
+                            </div>
+                            <div class="total-spent" id="top3Spent">0 ر.س</div>
+                        </div>
+                    </div>
+
+                    <!-- Ranks 4-10 -->
+                    <div class="ranks-table">
+                        <table class="top-customers-table">
+                            <thead>
+                                <tr>
+                                    <th>المركز</th>
+                                    <th>العميل</th>
+                                    <th>النقاط</th>
+                                    <th>المعاملات</th>
+                                    <th>إجمالي الإنفاق</th>
+                                </tr>
+                            </thead>
+                            <tbody id="topCustomersTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center">جاري التحميل...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Advanced Charts -->
+            <div class="charts-section">
+                <h2 class="section-title">📊 رسوم بيانية تفصيلية</h2>
+                
+                <div class="charts-grid-advanced">
+                    <!-- Sales Trend -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>اتجاه المبيعات اليومي</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="salesTrendChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Points Distribution -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>توزيع النقاط</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="pointsDistributionChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Customers Growth -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>نمو قاعدة العملاء</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="customersGrowthChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Transaction Times -->
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h3>أوقات المعاملات (خلال اليوم)</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="transactionTimesChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Predictions -->
+            <div class="predictions-section">
+                <h2 class="section-title">🔮 التوقعات والتنبؤات</h2>
+                <div class="predictions-grid">
+                    <div class="prediction-card">
+                        <div class="prediction-icon">📈</div>
+                        <h3>توقع المبيعات (30 يوم قادم)</h3>
+                        <p class="prediction-value" id="salesPrediction">0 ر.س</p>
+                        <span class="prediction-note">بناءً على معدل النمو الحالي</span>
+                    </div>
+
+                    <div class="prediction-card">
+                        <div class="prediction-icon">👥</div>
+                        <h3>توقع عدد العملاء الجدد</h3>
+                        <p class="prediction-value" id="customersPrediction">0</p>
+                        <span class="prediction-note">خلال الشهر القادم</span>
+                    </div>
+
+                    <div class="prediction-card">
+                        <div class="prediction-icon">⭐</div>
+                        <h3>توقع إجمالي النقاط</h3>
+                        <p class="prediction-value" id="pointsPrediction">0</p>
+                        <span class="prediction-note">نقطة في نهاية الشهر</span>
+                    </div>
+
+                    <div class="prediction-card">
+                        <div class="prediction-icon">💰</div>
+                        <h3>متوسط القيمة المتوقعة</h3>
+                        <p class="prediction-value" id="avgValuePrediction">0 ر.س</p>
+                        <span class="prediction-note">لكل معاملة</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/app.js"></script>
+    <script src="../js/analytics.js"></script>
+    <script>
+        checkAuth();
+        
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+            loadAnalytics();
+            
+            // Period selector change
+            document.getElementById('periodSelector').addEventListener('change', () => {
+                loadAnalytics();
+            });
+        });
+
+        function refreshAnalytics() {
+            loadAnalytics();
+            showToast('تم تحديث البيانات', 'success');
+        }
+    </script>
+</body>
+</html>

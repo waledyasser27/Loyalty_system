@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المعاملات - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item active">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1>جميع المعاملات</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <!-- Search and Filter -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="ابحث برقم الهاتف أو الاسم..."
+                    >
+                    <button class="search-btn">🔍</button>
+                </div>
+                
+                <div class="filter-group">
+                    <input type="date" id="dateFilter">
+                    <select id="sortBy">
+                        <option value="date_desc">الأحدث أولاً</option>
+                        <option value="date_asc">الأقدم أولاً</option>
+                        <option value="amount_desc">الأعلى مبلغ</option>
+                        <option value="points_desc">الأعلى نقاط</option>
+                    </select>
+                    <button class="btn btn-secondary" onclick="loadTransactions()">
+                        <span>تحديث</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="table-card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>التاريخ والوقت</th>
+                                <th>رقم الهاتف</th>
+                                <th>اسم العميل</th>
+                                <th>المبلغ</th>
+                                <th>النقاط</th>
+                                <th>الملاحظات</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transactionsTableBody">
+                            <tr>
+                                <td colspan="8" class="text-center">جاري التحميل...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="pagination-btn" id="prevPage" onclick="changePage(-1)">السابق</button>
+                    <div class="pagination-info">
+                        <span>صفحة <strong id="currentPage">1</strong> من <strong id="totalPages">1</strong></span>
+                    </div>
+                    <button class="pagination-btn" id="nextPage" onclick="changePage(1)">التالي</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Edit Transaction Modal -->
+    <div id="editTransactionModal" class="modal">
+        <div class="modal-content">
+            <h2>تعديل المعاملة</h2>
+            <p id="editTxMeta" style="margin-bottom: 15px;"></p>
+            <div class="form-group">
+                <label for="editTxAmount">المبلغ</label>
+                <input type="number" id="editTxAmount" step="0.01" min="0">
+            </div>
+            <div class="form-group">
+                <label for="editTxNotes">الملاحظات</label>
+                <textarea id="editTxNotes" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeEditModal()">إغلاق</button>
+                <button class="btn btn-primary" onclick="saveEdit()">حفظ</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel Transaction Modal -->
+    <div id="cancelTransactionModal" class="modal">
+        <div class="modal-content warning">
+            <div class="modal-icon">⚠️</div>
+            <h2>إلغاء المعاملة</h2>
+            <p id="cancelTxMeta"></p>
+            <div class="form-group">
+                <label for="cancelReason">سبب الإلغاء (اختياري)</label>
+                <textarea id="cancelReason" rows="3"></textarea>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closeCancelModal()">رجوع</button>
+                <button class="btn btn-danger" onclick="confirmCancel()">تأكيد الإلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        checkAuth();
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let itemsPerPage = 20;
+        let allTransactions = [];
+        let filteredTransactions = [];
+
+        let selectedTxId = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+            loadTransactions();
+            setupSearch();
+            setupSort();
+            setupDateFilter();
+            
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+        });
+
+        async function loadTransactions() {
+            showLoading();
+            
+            try {
+                const data = await getAllTransactions({ includeCanceled: true });
+                allTransactions = (data.transactions || []).map(t => ({
+                    id: t.id,
+                    date: t.createdAt,
+                    phone: t.phone,
+                    name: t.customerName,
+                    amount: Number(t.amount) || 0,
+                    points: Number(t.points) || 0,
+                    notes: t.notes || '',
+                    type: t.type || 'earn',
+                    status: t.status || 'active'
+                }));
+                filteredTransactions = [...allTransactions];
+                
+                totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+                currentPage = 1;
+                
+                renderTransactionsTable();
+
+            } catch (error) {
+                console.error('Error loading transactions:', error);
+                showToast('حدث خطأ في تحميل البيانات', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderTransactionsTable() {
+            const tbody = document.getElementById('transactionsTableBody');
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredTransactions.slice(start, end);
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" class="text-center">لا توجد معاملات</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = pageData.map((t, index) => `
+                <tr>
+                    <td>${start + index + 1}</td>
+                    <td>${formatDateTime(t.date)}</td>
+                    <td>${t.phone}</td>
+                    <td>${t.name}</td>
+                    <td>${formatCurrency(t.amount)}</td>
+                    <td><span class="badge ${t.points < 0 ? 'badge-danger' : 'badge-success'}">${formatNumber(t.points)}</span></td>
+                    <td>${t.notes || '-'}</td>
+                    <td>
+                        ${t.status === 'canceled'
+                            ? '<span class="badge badge-warning">ملغاة</span>'
+                            : `
+                                <button class="btn btn-secondary" onclick="openEditModal('${t.id}')">تعديل</button>
+                                <button class="btn btn-danger" onclick="openCancelModal('${t.id}')">إلغاء</button>
+                              `
+                        }
+                    </td>
+                </tr>
+            `).join('');
+
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('totalPages').textContent = totalPages;
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            let debounceTimer;
+
+            searchInput.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    applyFilters();
+                }, 300);
+            });
+        }
+
+        function setupSort() {
+            document.getElementById('sortBy').addEventListener('change', () => {
+                applyFilters();
+            });
+        }
+
+        function setupDateFilter() {
+            document.getElementById('dateFilter').addEventListener('change', () => {
+                applyFilters();
+            });
+        }
+
+        function applyFilters() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const dateFilter = document.getElementById('dateFilter').value;
+            const sortBy = document.getElementById('sortBy').value;
+
+            // Filter
+            filteredTransactions = allTransactions.filter(t => {
+                const matchSearch = !query || 
+                    t.phone.includes(query) || 
+                    t.name.toLowerCase().includes(query);
+                
+                const matchDate = !dateFilter || 
+                    t.date.startsWith(dateFilter);
+
+                return matchSearch && matchDate;
+            });
+
+            // Sort
+            switch(sortBy) {
+                case 'date_desc':
+                    filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
+                    break;
+                case 'date_asc':
+                    filteredTransactions.sort((a, b) => new Date(a.date) - new Date(b.date));
+                    break;
+                case 'amount_desc':
+                    filteredTransactions.sort((a, b) => b.amount - a.amount);
+                    break;
+                case 'points_desc':
+                    filteredTransactions.sort((a, b) => b.points - a.points);
+                    break;
+            }
+
+            totalPages = Math.ceil(filteredTransactions.length / itemsPerPage);
+            currentPage = 1;
+            renderTransactionsTable();
+        }
+
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderTransactionsTable();
+            }
+        }
+
+        function getTxById(id) {
+            return allTransactions.find(t => t.id === id) || null;
+        }
+
+        function openEditModal(id) {
+            const tx = getTxById(id);
+            if (!tx) return;
+            selectedTxId = id;
+            document.getElementById('editTxMeta').textContent = `${tx.phone} - ${tx.name} - ${formatDateTime(tx.date)}`;
+            document.getElementById('editTxAmount').value = tx.amount;
+            document.getElementById('editTxNotes').value = tx.notes || '';
+            if (tx.type !== 'earn') {
+                document.getElementById('editTxAmount').disabled = true;
+            } else {
+                document.getElementById('editTxAmount').disabled = false;
+            }
+            document.getElementById('editTransactionModal').style.display = 'flex';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editTransactionModal').style.display = 'none';
+            selectedTxId = null;
+        }
+
+        async function saveEdit() {
+            if (!selectedTxId) return;
+            const tx = getTxById(selectedTxId);
+            if (!tx) return;
+            showLoading();
+            try {
+                const patch = {
+                    notes: document.getElementById('editTxNotes').value
+                };
+                if (tx.type === 'earn') {
+                    patch.amount = Number(document.getElementById('editTxAmount').value);
+                }
+                await updateTransaction(selectedTxId, patch);
+                closeEditModal();
+                await loadTransactions();
+                showToast('تم تعديل المعاملة بنجاح', 'success');
+            } catch (error) {
+                console.error('Error updating transaction:', error);
+                const code = String(error?.message || '');
+                if (code === 'INVALID_AMOUNT') {
+                    showToast('المبلغ غير صحيح', 'error');
+                } else {
+                    showToast('حدث خطأ أثناء تعديل المعاملة', 'error');
+                }
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function openCancelModal(id) {
+            const tx = getTxById(id);
+            if (!tx) return;
+            selectedTxId = id;
+            document.getElementById('cancelTxMeta').textContent = `${tx.phone} - ${tx.name} - ${formatDateTime(tx.date)}`;
+            document.getElementById('cancelReason').value = '';
+            document.getElementById('cancelTransactionModal').style.display = 'flex';
+        }
+
+        function closeCancelModal() {
+            document.getElementById('cancelTransactionModal').style.display = 'none';
+            selectedTxId = null;
+        }
+
+        async function confirmCancel() {
+            if (!selectedTxId) return;
+            showLoading();
+            try {
+                const reason = document.getElementById('cancelReason').value;
+                await cancelTransaction(selectedTxId, reason);
+                closeCancelModal();
+                await loadTransactions();
+                showToast('تم إلغاء المعاملة', 'success');
+            } catch (error) {
+                console.error('Error canceling transaction:', error);
+                showToast('حدث خطأ أثناء إلغاء المعاملة', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Close modals on outside click
+        window.addEventListener('click', (e) => {
+            const editModal = document.getElementById('editTransactionModal');
+            const cancelModal = document.getElementById('cancelTransactionModal');
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+            if (e.target === cancelModal) {
+                closeCancelModal();
+            }
+        });
+    </script>
+</body>
+</html>

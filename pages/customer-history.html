@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>سجل العميل - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item active">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div>
+                    <a href="customers.html" class="back-link">← العودة للعملاء</a>
+                    <h1>سجل معاملات العميل</h1>
+                </div>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <!-- Customer Info Card -->
+            <div class="customer-info-card">
+                <div class="customer-avatar">
+                    <span id="customerInitial">م</span>
+                </div>
+                <div class="customer-details">
+                    <h2 id="customerName">---</h2>
+                    <p id="customerPhone">---</p>
+                </div>
+                <div class="customer-stats">
+                    <div class="stat-item">
+                        <span class="stat-label">إجمالي النقاط</span>
+                        <span class="stat-value large" id="totalPoints">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">عدد المعاملات</span>
+                        <span class="stat-value" id="totalTransactions">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">إجمالي المبالغ</span>
+                        <span class="stat-value" id="totalAmount">0 ريال</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Filters -->
+            <div class="toolbar">
+                <div class="filter-group">
+                    <label>من تاريخ:</label>
+                    <input type="date" id="dateFrom">
+                </div>
+                <div class="filter-group">
+                    <label>إلى تاريخ:</label>
+                    <input type="date" id="dateTo">
+                </div>
+                <button class="btn btn-secondary" onclick="applyFilters()">
+                    <span>تطبيق</span>
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <span>إعادة تعيين</span>
+                </button>
+            </div>
+
+            <!-- Transactions Table -->
+            <div class="table-card">
+                <div class="table-header">
+                    <h3>سجل المعاملات</h3>
+                    <button class="btn btn-secondary" onclick="exportHistory()">
+                        <span>📥 تصدير</span>
+                    </button>
+                </div>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>التاريخ والوقت</th>
+                                <th>المبلغ</th>
+                                <th>النقاط المكتسبة</th>
+                                <th>الملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <tr>
+                                <td colspan="5" class="text-center">جاري التحميل...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Summary -->
+                <div class="table-footer">
+                    <div class="summary-row">
+                        <strong>الإجمالي:</strong>
+                        <span id="summaryAmount">0.00 ريال</span>
+                        <strong>إجمالي النقاط:</strong>
+                        <span id="summaryPoints">0 نقطة</span>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        checkAuth();
+
+        let customerPhone = '';
+        let allTransactions = [];
+        let filteredTransactions = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+            
+            // Get phone from URL
+            const urlParams = new URLSearchParams(window.location.search);
+            customerPhone = urlParams.get('phone');
+            
+            if (!customerPhone) {
+                showToast('لم يتم تحديد رقم العميل', 'error');
+                setTimeout(() => window.location.href = 'customers.html', 2000);
+                return;
+            }
+            
+            loadCustomerHistory();
+            
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+        });
+
+        async function loadCustomerHistory() {
+            showLoading();
+            
+            try {
+                const data = await getCustomerHistory(customerPhone);
+                if (!data.customer) {
+                    showToast('العميل غير موجود', 'error');
+                    setTimeout(() => window.location.href = 'customers.html', 1500);
+                    return;
+                }
+
+                document.getElementById('customerName').textContent = data.customer.name;
+                document.getElementById('customerPhone').textContent = data.customer.phone;
+                document.getElementById('customerInitial').textContent = data.customer.name ? data.customer.name.charAt(0) : '؟';
+                document.getElementById('totalPoints').textContent = formatNumber(data.customer.points || 0);
+                document.getElementById('totalTransactions').textContent = formatNumber(data.customer.totalTransactions || 0);
+                document.getElementById('totalAmount').textContent = formatCurrency(data.customer.totalSpent || 0);
+
+                allTransactions = (data.transactions || []).map(t => ({
+                    id: t.id,
+                    date: t.createdAt,
+                    amount: Number(t.amount) || 0,
+                    points: Number(t.points) || 0,
+                    notes: t.notes || ''
+                }));
+                filteredTransactions = [...allTransactions];
+                
+                // Render table
+                renderTransactionsTable();
+
+            } catch (error) {
+                console.error('Error loading customer history:', error);
+                showToast('حدث خطأ في تحميل البيانات', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderTransactionsTable() {
+            const tbody = document.getElementById('historyTableBody');
+
+            if (filteredTransactions.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center">لا توجد معاملات</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = filteredTransactions.map((t, index) => `
+                <tr>
+                    <td>${index + 1}</td>
+                    <td>${formatDateTime(t.date)}</td>
+                    <td>${formatCurrency(t.amount)}</td>
+                    <td><span class="badge ${t.points < 0 ? 'badge-danger' : 'badge-success'}">${formatNumber(t.points)}</span></td>
+                    <td>${t.notes || '-'}</td>
+                </tr>
+            `).join('');
+
+            // Update summary
+            const totalAmount = filteredTransactions.reduce((sum, t) => sum + t.amount, 0);
+            const totalPoints = filteredTransactions.reduce((sum, t) => sum + t.points, 0);
+            
+            document.getElementById('summaryAmount').textContent = formatCurrency(totalAmount);
+            document.getElementById('summaryPoints').textContent = `${formatNumber(totalPoints)} نقطة`;
+        }
+
+        function applyFilters() {
+            const dateFrom = document.getElementById('dateFrom').value;
+            const dateTo = document.getElementById('dateTo').value;
+
+            filteredTransactions = allTransactions.filter(t => {
+                const tDate = new Date(t.date);
+                const from = dateFrom ? new Date(dateFrom) : null;
+                const to = dateTo ? new Date(dateTo) : null;
+
+                if (from && tDate < from) return false;
+                if (to && tDate > to) return false;
+                return true;
+            });
+
+            renderTransactionsTable();
+        }
+
+        function resetFilters() {
+            document.getElementById('dateFrom').value = '';
+            document.getElementById('dateTo').value = '';
+            filteredTransactions = [...allTransactions];
+            renderTransactionsTable();
+        }
+
+        function exportHistory() {
+            const rows = filteredTransactions.map(t => ({
+                date: t.date,
+                amount: t.amount,
+                points: t.points,
+                notes: t.notes
+            }));
+            exportToCSV(rows, `customer_${customerPhone}_history.csv`);
+        }
+    </script>
+</body>
+</html>

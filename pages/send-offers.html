@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إرسال العروض - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item active">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>إرسال العروض</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <div class="form-container">
+                <div class="form-card">
+                    <form id="offerForm" class="transaction-form">
+                        <div class="form-group">
+                            <label for="offerDescription">وصف العرض *</label>
+                            <textarea id="offerDescription" name="offerDescription" rows="4" required placeholder="اكتب وصف العرض..."></textarea>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="audience">إرسال إلى *</label>
+                                <select id="audience" name="audience" required>
+                                    <option value="all" selected>كل العملاء</option>
+                                    <option value="vip">عملاء VIP فقط</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="images">صور العرض *</label>
+                                <input id="images" name="images" type="file" accept="image/*" multiple required>
+                                <small class="form-help">ملاحظة: الصور تُحفظ داخل المتصفح. يفضل صور قليلة/حجم صغير لتجنب امتلاء التخزين.</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>معاينة الصور</label>
+                            <div id="previewGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;"></div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <span>إرسال العرض</span>
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <span>إعادة تعيين</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="summary-card">
+                    <h3>العروض المُرسلة</h3>
+                    <div id="offersList" style="display:flex;flex-direction:column;gap:12px;"></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        checkAuth();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+
+            setupOfferHandlers();
+            renderOffers();
+        });
+
+        function setupOfferHandlers() {
+            const input = document.getElementById('images');
+            const form = document.getElementById('offerForm');
+
+            input.addEventListener('change', async () => {
+                await renderPreview();
+            });
+
+            form.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await submitOffer();
+            });
+
+            form.addEventListener('reset', () => {
+                setTimeout(() => {
+                    document.getElementById('previewGrid').innerHTML = '';
+                }, 0);
+            });
+        }
+
+        async function readFileAsDataUrl(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(String(reader.result));
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function renderPreview() {
+            const input = document.getElementById('images');
+            const preview = document.getElementById('previewGrid');
+            preview.innerHTML = '';
+
+            const files = Array.from(input.files || []);
+            if (!files.length) return;
+
+            for (const file of files) {
+                const url = await readFileAsDataUrl(file);
+                const card = document.createElement('div');
+                card.style.border = '1px solid var(--border-color)';
+                card.style.borderRadius = '12px';
+                card.style.overflow = 'hidden';
+                card.style.background = 'var(--bg-secondary)';
+
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = file.name;
+                img.style.width = '100%';
+                img.style.height = '120px';
+                img.style.objectFit = 'cover';
+
+                const meta = document.createElement('div');
+                meta.style.padding = '8px';
+                meta.style.fontSize = '12px';
+                meta.style.color = 'var(--text-secondary)';
+                meta.textContent = file.name;
+
+                card.appendChild(img);
+                card.appendChild(meta);
+                preview.appendChild(card);
+            }
+        }
+
+        async function submitOffer() {
+            const description = document.getElementById('offerDescription').value.trim();
+            const audience = document.getElementById('audience').value;
+            const input = document.getElementById('images');
+            const files = Array.from(input.files || []);
+
+            if (!description) {
+                showToast('اكتب وصف العرض', 'error');
+                return;
+            }
+            if (!files.length) {
+                showToast('اختر صورة واحدة على الأقل', 'error');
+                return;
+            }
+
+            showLoading();
+            try {
+                const images = [];
+                for (const file of files) {
+                    const dataUrl = await readFileAsDataUrl(file);
+                    images.push({
+                        name: file.name,
+                        type: file.type,
+                        dataUrl
+                    });
+                }
+
+                addOffer({ description, audience, images });
+
+                document.getElementById('offerForm').reset();
+                document.getElementById('previewGrid').innerHTML = '';
+                renderOffers();
+                showToast('تم إرسال العرض بنجاح', 'success');
+            } catch (e) {
+                console.error(e);
+                showToast('حدث خطأ أثناء حفظ العرض', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderOffers() {
+            const list = document.getElementById('offersList');
+            const offers = getOffers();
+
+            if (!offers.length) {
+                list.innerHTML = '<div class="text-center" style="color: var(--text-secondary);">لا توجد عروض</div>';
+                return;
+            }
+
+            list.innerHTML = offers.map(o => {
+                const audienceLabel = o.audience === 'vip' ? 'VIP فقط' : 'كل العملاء';
+                const imgCount = Array.isArray(o.images) ? o.images.length : 0;
+                return `
+                    <div style="border:1px solid var(--border-color);border-radius:12px;padding:12px;background:var(--bg-secondary);">
+                        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+                            <div>
+                                <div style="font-weight:600;margin-bottom:6px;">${audienceLabel}</div>
+                                <div style="color:var(--text-secondary);font-size:13px;">${formatDateTime(o.createdAt)}</div>
+                            </div>
+                            <div class="badge badge-success">${formatNumber(imgCount)} صور</div>
+                        </div>
+                        <div style="margin-top:10px;white-space:pre-wrap;">${o.description || ''}</div>
+                        <div style="margin-top:10px;display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;">
+                            ${(o.images || []).slice(0, 6).map(img => `<img src="${img.dataUrl}" alt="" style="width:100%;height:70px;object-fit:cover;border-radius:10px;border:1px solid var(--border-color);">`).join('')}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+    </script>
+</body>
+</html>

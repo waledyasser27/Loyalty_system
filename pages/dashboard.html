@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#3b82f6">
+    <title>لوحة التحكم - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item active">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1>لوحة التحكم</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <a href="add-transaction.html" class="quick-action-btn primary">
+                    <span class="action-icon">➕</span>
+                    <span>معاملة جديدة</span>
+                </a>
+                <a href="analytics.html" class="quick-action-btn secondary">
+                    <span class="action-icon">📈</span>
+                    <span>التحليلات المتقدمة</span>
+                </a>
+                <a href="customers.html" class="quick-action-btn tertiary">
+                    <span class="action-icon">👥</span>
+                    <span>عرض العملاء</span>
+                </a>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon blue">📊</div>
+                    <div class="stat-content">
+                        <h3>المعاملات اليوم</h3>
+                        <p class="stat-value" id="todayTransactions">0</p>
+                        <span class="stat-change positive">+12%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon green">📈</div>
+                    <div class="stat-content">
+                        <h3>معاملات الشهر</h3>
+                        <p class="stat-value" id="monthTransactions">0</p>
+                        <span class="stat-change positive">+8%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">⭐</div>
+                    <div class="stat-content">
+                        <h3>النقاط اليوم</h3>
+                        <p class="stat-value" id="todayPoints">0</p>
+                        <span class="stat-change positive">+15%</span>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">👑</div>
+                    <div class="stat-content">
+                        <h3>أفضل عميل</h3>
+                        <p class="stat-value small" id="bestCustomer">---</p>
+                        <span class="stat-subtitle" id="bestCustomerPoints">0 نقطة</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="charts-grid">
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>المبيعات اليومية</h3>
+                        <select id="dailyChartPeriod">
+                            <option>آخر 7 أيام</option>
+                            <option>آخر 14 يوم</option>
+                            <option>آخر 30 يوم</option>
+                        </select>
+                    </div>
+                    <div class="chart-placeholder" id="dailySalesChart">
+                        <canvas id="salesCanvas"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h3>النقاط الشهرية</h3>
+                        <select id="monthlyChartPeriod">
+                            <option>آخر 6 شهور</option>
+                            <option>آخر 12 شهر</option>
+                        </select>
+                    </div>
+                    <div class="chart-placeholder" id="monthlyPointsChart">
+                        <canvas id="pointsCanvas"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Transactions -->
+            <div class="recent-section">
+                <div class="section-header">
+                    <h3>آخر المعاملات</h3>
+                    <a href="transactions.html" class="btn btn-link">عرض الكل</a>
+                </div>
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>رقم الهاتف</th>
+                                <th>اسم العميل</th>
+                                <th>المبلغ</th>
+                                <th>النقاط</th>
+                                <th>التاريخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentTransactionsBody">
+                            <tr>
+                                <td colspan="5" class="text-center">جاري التحميل...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        checkAuth();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadDashboardData();
+            setupSidebar();
+            setupLogout();
+            
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+        });
+
+        async function loadDashboardData() {
+            showLoading();
+            
+            try {
+                const dashboardData = await getDashboardData();
+
+                document.getElementById('todayTransactions').textContent = formatNumber(dashboardData.todayTransactions || 0);
+                document.getElementById('monthTransactions').textContent = formatNumber(dashboardData.monthTransactions || 0);
+                document.getElementById('todayPoints').textContent = formatNumber(dashboardData.todayPoints || 0);
+
+                if (dashboardData.bestCustomer) {
+                    document.getElementById('bestCustomer').textContent = dashboardData.bestCustomer.name;
+                    document.getElementById('bestCustomerPoints').textContent = `${formatNumber(dashboardData.bestCustomer.points || 0)} نقطة`;
+                } else {
+                    document.getElementById('bestCustomer').textContent = '---';
+                    document.getElementById('bestCustomerPoints').textContent = '0 نقطة';
+                }
+
+                const tbody = document.getElementById('recentTransactionsBody');
+                const recent = Array.isArray(dashboardData.recentTransactions) ? dashboardData.recentTransactions : [];
+                if (recent.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="5" class="text-center">لا توجد معاملات</td></tr>';
+                } else {
+                    tbody.innerHTML = recent.map(t => `
+                        <tr>
+                            <td>${t.phone}</td>
+                            <td>${t.customerName}</td>
+                            <td>${formatCurrency(t.amount || 0)}</td>
+                            <td><span class="badge badge-success">${formatNumber(t.points || 0)}</span></td>
+                            <td>${formatDateTime(t.createdAt)}</td>
+                        </tr>
+                    `).join('');
+                }
+
+                const { transactions } = await getAllTransactions();
+                renderSalesLineChart('salesCanvas', transactions);
+                renderMonthlyPointsChart('pointsCanvas', transactions);
+
+            } catch (error) {
+                console.error('Error loading dashboard:', error);
+                showToast('حدث خطأ في تحميل البيانات', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function buildLastNDaysSeries(transactions, days) {
+            const end = new Date();
+            const start = new Date(end.getFullYear(), end.getMonth(), end.getDate());
+            start.setDate(start.getDate() - (days - 1));
+
+            const buckets = Array.from({ length: days }, (_, i) => {
+                const d = new Date(start);
+                d.setDate(d.getDate() + i);
+                return {
+                    key: d.toISOString().slice(0, 10),
+                    label: d.toLocaleDateString('ar-SA', { month: 'short', day: 'numeric' }),
+                    total: 0
+                };
+            });
+
+            const map = new Map(buckets.map(b => [b.key, b]));
+            (transactions || []).forEach(t => {
+                if (!t?.createdAt) return;
+                const key = String(t.createdAt).slice(0, 10);
+                const bucket = map.get(key);
+                if (!bucket) return;
+                const amount = Number(t.amount);
+                if (Number.isFinite(amount) && amount > 0) {
+                    bucket.total += amount;
+                }
+            });
+
+            return {
+                labels: buckets.map(b => b.label),
+                data: buckets.map(b => b.total)
+            };
+        }
+
+        function renderSalesLineChart(canvasId, transactions) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = 250;
+
+            const series = buildLastNDaysSeries(transactions, 7);
+            const data = series.data;
+            const max = Math.max(1, ...data);
+
+            const padding = 40;
+            const width = canvas.width - padding * 2;
+            const height = canvas.height - padding * 2;
+            const step = data.length > 1 ? width / (data.length - 1) : width;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.beginPath();
+            data.forEach((value, i) => {
+                const x = padding + i * step;
+                const y = canvas.height - padding - (value / max * height);
+                if (i === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            });
+            ctx.strokeStyle = '#3b82f6';
+            ctx.lineWidth = 3;
+            ctx.stroke();
+        }
+
+        function renderMonthlyPointsChart(canvasId, transactions) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            canvas.width = canvas.parentElement.offsetWidth;
+            canvas.height = 250;
+
+            const now = new Date();
+            const months = 6;
+            const buckets = Array.from({ length: months }, (_, i) => {
+                const d = new Date(now.getFullYear(), now.getMonth() - (months - 1 - i), 1);
+                const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+                return {
+                    key,
+                    label: d.toLocaleDateString('ar-SA', { month: 'short' }),
+                    points: 0
+                };
+            });
+            const map = new Map(buckets.map(b => [b.key, b]));
+            (transactions || []).forEach(t => {
+                if (!t?.createdAt) return;
+                const key = String(t.createdAt).slice(0, 7);
+                const bucket = map.get(key);
+                if (!bucket) return;
+                const points = Number(t.points);
+                if (Number.isFinite(points) && points > 0) {
+                    bucket.points += points;
+                }
+            });
+            const data = buckets.map(b => b.points);
+            const max = Math.max(1, ...data);
+
+            const padding = 40;
+            const width = canvas.width - padding * 2;
+            const height = canvas.height - padding * 2;
+            const barWidth = width / months;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = 'rgba(168, 85, 247, 0.7)';
+            data.forEach((value, i) => {
+                const x = padding + i * barWidth + 10;
+                const barH = (value / max) * height;
+                const y = canvas.height - padding - barH;
+                ctx.fillRect(x, y, Math.max(10, barWidth - 20), barH);
+            });
+        }
+    </script>
+</body>
+</html>

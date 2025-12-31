@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>العملاء - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item active">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1>إدارة العملاء</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <!-- Stats Summary -->
+            <div class="stats-grid mini">
+                <div class="stat-card mini">
+                    <div class="stat-icon small blue">👥</div>
+                    <div class="stat-content">
+                        <h4>إجمالي العملاء</h4>
+                        <p class="stat-value" id="totalCustomers">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card mini">
+                    <div class="stat-icon small green">⭐</div>
+                    <div class="stat-content">
+                        <h4>إجمالي النقاط</h4>
+                        <p class="stat-value" id="totalPoints">0</p>
+                    </div>
+                </div>
+
+                <div class="stat-card mini">
+                    <div class="stat-icon small purple">🎯</div>
+                    <div class="stat-content">
+                        <h4>متوسط النقاط</h4>
+                        <p class="stat-value" id="avgPoints">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Search and Filter -->
+            <div class="toolbar">
+                <div class="search-box">
+                    <input 
+                        type="text" 
+                        id="searchInput" 
+                        placeholder="ابحث برقم الهاتف أو الاسم..."
+                    >
+                    <button class="search-btn">🔍</button>
+                </div>
+                
+                <div class="filter-group">
+                    <select id="sortBy">
+                        <option value="points_desc">الأعلى نقاط</option>
+                        <option value="points_asc">الأقل نقاط</option>
+                        <option value="transactions_desc">الأكثر معاملات</option>
+                        <option value="name_asc">الاسم (أ-ي)</option>
+                    </select>
+                    
+                    <button class="btn btn-secondary" onclick="loadCustomers()">
+                        <span>تحديث</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Customers Table -->
+            <div class="table-card">
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>رقم الهاتف</th>
+                                <th>اسم العميل</th>
+                                <th>إجمالي النقاط</th>
+                                <th>عدد المعاملات</th>
+                                <th>آخر معاملة</th>
+                                <th>الإجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="customersTableBody">
+                            <tr>
+                                <td colspan="6" class="text-center">جاري التحميل...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <div class="pagination">
+                    <button class="pagination-btn" id="prevPage" onclick="changePage(-1)">السابق</button>
+                    <div class="pagination-info">
+                        <span>صفحة <strong id="currentPage">1</strong> من <strong id="totalPages">1</strong></span>
+                    </div>
+                    <button class="pagination-btn" id="nextPage" onclick="changePage(1)">التالي</button>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        checkAuth();
+
+        let currentPage = 1;
+        let totalPages = 1;
+        let itemsPerPage = 10;
+        let allCustomers = [];
+        let filteredCustomers = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+            loadCustomers();
+            setupSearch();
+            setupSort();
+            
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+        });
+
+        async function loadCustomers() {
+            showLoading();
+            
+            try {
+                const { customers } = await getCustomers();
+                const normalized = (customers || []).map(c => ({
+                    phone: c.phone,
+                    name: c.name,
+                    isVip: Boolean(c.isVip),
+                    totalPoints: Number(c.points) || 0,
+                    totalTransactions: Number(c.totalTransactions) || 0,
+                    lastTransaction: c.lastTransactionAt
+                }));
+
+                const totalPoints = normalized.reduce((sum, c) => sum + c.totalPoints, 0);
+                const avgPoints = normalized.length ? Math.round(totalPoints / normalized.length) : 0;
+
+                document.getElementById('totalCustomers').textContent = formatNumber(normalized.length);
+                document.getElementById('totalPoints').textContent = formatNumber(totalPoints);
+                document.getElementById('avgPoints').textContent = formatNumber(avgPoints);
+
+                allCustomers = normalized;
+                filteredCustomers = [...allCustomers];
+                
+                // Calculate pagination
+                totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
+                currentPage = 1;
+                
+                // Render table
+                renderCustomersTable();
+
+            } catch (error) {
+                console.error('Error loading customers:', error);
+                showToast('حدث خطأ في تحميل البيانات', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function renderCustomersTable() {
+            const tbody = document.getElementById('customersTableBody');
+            const start = (currentPage - 1) * itemsPerPage;
+            const end = start + itemsPerPage;
+            const pageData = filteredCustomers.slice(start, end);
+
+            if (pageData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" class="text-center">لا توجد بيانات</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = pageData.map(customer => `
+                <tr>
+                    <td><strong>${customer.phone}</strong></td>
+                    <td>
+                        ${customer.name}
+                        ${customer.isVip ? '<span class="badge badge-success" style="margin-right:8px;">VIP</span>' : ''}
+                    </td>
+                    <td><span class="badge badge-success">${formatNumber(customer.totalPoints)}</span></td>
+                    <td>${formatNumber(customer.totalTransactions)}</td>
+                    <td>${customer.lastTransaction ? formatDate(customer.lastTransaction) : '-'}</td>
+                    <td>
+                        <button class="btn-icon" onclick="viewHistory('${customer.phone}')" title="عرض السجل">
+                            👁️
+                        </button>
+                        <button class="btn-icon" onclick="toggleVip('${customer.phone}')" title="تبديل VIP">
+                            ⭐
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            // Update pagination
+            document.getElementById('currentPage').textContent = currentPage;
+            document.getElementById('totalPages').textContent = totalPages;
+            document.getElementById('prevPage').disabled = currentPage === 1;
+            document.getElementById('nextPage').disabled = currentPage === totalPages;
+        }
+
+        function setupSearch() {
+            const searchInput = document.getElementById('searchInput');
+            let debounceTimer;
+
+            searchInput.addEventListener('input', () => {
+                clearTimeout(debounceTimer);
+                debounceTimer = setTimeout(() => {
+                    const query = searchInput.value.trim().toLowerCase();
+                    
+                    if (query === '') {
+                        filteredCustomers = [...allCustomers];
+                    } else {
+                        filteredCustomers = allCustomers.filter(c => 
+                            c.phone.includes(query) || 
+                            c.name.toLowerCase().includes(query)
+                        );
+                    }
+
+                    totalPages = Math.ceil(filteredCustomers.length / itemsPerPage);
+                    currentPage = 1;
+                    renderCustomersTable();
+                }, 300);
+            });
+        }
+
+        function setupSort() {
+            document.getElementById('sortBy').addEventListener('change', (e) => {
+                const sortBy = e.target.value;
+
+                switch(sortBy) {
+                    case 'points_desc':
+                        filteredCustomers.sort((a, b) => b.totalPoints - a.totalPoints);
+                        break;
+                    case 'points_asc':
+                        filteredCustomers.sort((a, b) => a.totalPoints - b.totalPoints);
+                        break;
+                    case 'transactions_desc':
+                        filteredCustomers.sort((a, b) => b.totalTransactions - a.totalTransactions);
+                        break;
+                    case 'name_asc':
+                        filteredCustomers.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
+                        break;
+                }
+
+                currentPage = 1;
+                renderCustomersTable();
+            });
+        }
+
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderCustomersTable();
+            }
+        }
+
+        function viewHistory(phone) {
+            window.location.href = `customer-history.html?phone=${phone}`;
+        }
+
+        async function toggleVip(phone) {
+            try {
+                const customer = await getCustomerByPhone(phone);
+                if (!customer) {
+                    showToast('العميل غير موجود', 'error');
+                    return;
+                }
+                const updated = setCustomerVipStatus(phone, !customer.isVip);
+                if (!updated) {
+                    showToast('تعذر تحديث حالة VIP', 'error');
+                    return;
+                }
+                await loadCustomers();
+                showToast(updated.isVip ? 'تم تفعيل VIP' : 'تم إلغاء VIP', 'success');
+            } catch (error) {
+                console.error('Error toggling VIP:', error);
+                showToast('حدث خطأ أثناء تحديث VIP', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

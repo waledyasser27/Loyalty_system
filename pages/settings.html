@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الإعدادات - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item active">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1>إعدادات النظام</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <!-- Settings Sections -->
+            <div class="settings-container">
+                <!-- Points Settings -->
+                <div class="settings-card">
+                    <div class="settings-header">
+                        <h3>⚙️ إعدادات النقاط</h3>
+                        <p>تحكم في طريقة احتساب نقاط الولاء</p>
+                    </div>
+                    
+                    <form id="pointsSettingsForm" class="settings-form">
+                        <div class="form-group">
+                            <label for="pointRate">معدل تحويل النقاط *</label>
+                            <div class="input-with-help">
+                                <input 
+                                    type="number" 
+                                    id="pointRate" 
+                                    name="pointRate" 
+                                    required 
+                                    min="1"
+                                    step="1"
+                                    value="10"
+                                >
+                                <span class="input-suffix">ريال = 1 نقطة</span>
+                            </div>
+                            <small class="form-help">مثال: إذا كانت القيمة 10، فإن كل 10 ريال تساوي 1 نقطة</small>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="minPurchase">الحد الأدنى للمشتريات</label>
+                                <input 
+                                    type="number" 
+                                    id="minPurchase" 
+                                    name="minPurchase" 
+                                    min="0"
+                                    step="0.01"
+                                    value="0"
+                                    placeholder="0.00"
+                                >
+                                <small class="form-help">الحد الأدنى للمبلغ لكسب النقاط</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="maxPointsPerTransaction">الحد الأقصى للنقاط</label>
+                                <input 
+                                    type="number" 
+                                    id="maxPointsPerTransaction" 
+                                    name="maxPointsPerTransaction" 
+                                    min="0"
+                                    value="0"
+                                    placeholder="0 = بدون حد"
+                                >
+                                <small class="form-help">أقصى نقاط لمعاملة واحدة (0 = بلا حد)</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="roundPoints" checked>
+                                <span>تقريب النقاط لأقرب عدد صحيح</span>
+                            </label>
+                        </div>
+
+                        <div class="preview-box">
+                            <h4>معاينة:</h4>
+                            <div class="preview-example">
+                                <span>مبلغ 100 ريال =</span>
+                                <strong id="previewPoints">10 نقاط</strong>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <span>💾 حفظ الإعدادات</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Account Settings -->
+                <div class="settings-card">
+                    <div class="settings-header">
+                        <h3>👤 إعدادات الحساب</h3>
+                        <p>إدارة معلومات حسابك</p>
+                    </div>
+                    
+                    <form id="accountSettingsForm" class="settings-form">
+                        <div class="form-group">
+                            <label for="adminUsername">اسم المستخدم</label>
+                            <input 
+                                type="text" 
+                                id="adminUsername" 
+                                name="adminUsername" 
+                                value="admin"
+                                readonly
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="currentPassword">كلمة المرور الحالية</label>
+                            <input 
+                                type="password" 
+                                id="currentPassword" 
+                                name="currentPassword" 
+                                placeholder="••••••••"
+                            >
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="newPassword">كلمة المرور الجديدة</label>
+                                <input 
+                                    type="password" 
+                                    id="newPassword" 
+                                    name="newPassword" 
+                                    placeholder="••••••••"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="confirmPassword">تأكيد كلمة المرور</label>
+                                <input 
+                                    type="password" 
+                                    id="confirmPassword" 
+                                    name="confirmPassword" 
+                                    placeholder="••••••••"
+                                >
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <span>🔒 تحديث كلمة المرور</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- System Settings -->
+                <div class="settings-card">
+                    <div class="settings-header">
+                        <h3>🖥️ إعدادات النظام</h3>
+                        <p>خيارات عامة للنظام</p>
+                    </div>
+                    
+                    <form id="systemSettingsForm" class="settings-form">
+                        <div class="form-group">
+                            <label for="businessName">اسم النشاط التجاري</label>
+                            <input 
+                                type="text" 
+                                id="businessName" 
+                                name="businessName" 
+                                value="متجر الولاء"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="businessPhone">رقم الهاتف</label>
+                            <input 
+                                type="tel" 
+                                id="businessPhone" 
+                                name="businessPhone" 
+                                value="0500000000"
+                            >
+                        </div>
+
+                        <div class="form-group">
+                            <label for="currency">العملة</label>
+                            <select id="currency" name="currency">
+                                <option value="SAR" selected>ريال سعودي (SAR)</option>
+                                <option value="AED">درهم إماراتي (AED)</option>
+                                <option value="KWD">دينار كويتي (KWD)</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="enableNotifications" checked>
+                                <span>تفعيل الإشعارات</span>
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary">
+                            <span>💾 حفظ الإعدادات</span>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Danger Zone -->
+                <div class="settings-card danger">
+                    <div class="settings-header">
+                        <h3>⚠️ منطقة الخطر</h3>
+                        <p>إجراءات لا يمكن التراجع عنها</p>
+                    </div>
+                    
+                    <div class="danger-actions">
+                        <button class="btn btn-danger" onclick="confirmResetData()">
+                            <span>🗑️ حذف جميع البيانات</span>
+                        </button>
+                        <p class="danger-note">⚠️ هذا الإجراء سيحذف جميع المعاملات والعملاء بشكل دائم</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Confirmation Modal -->
+    <div id="confirmModal" class="modal" style="display: none;">
+        <div class="modal-content warning">
+            <div class="modal-icon">⚠️</div>
+            <h2>تأكيد الحذف</h2>
+            <p>هل أنت متأكد من حذف جميع البيانات؟ لا يمكن التراجع عن هذا الإجراء!</p>
+            <div class="modal-actions">
+                <button class="btn btn-danger" onclick="executeReset()">نعم، احذف كل شيء</button>
+                <button class="btn btn-secondary" onclick="closeConfirmModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        checkAuth();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+            loadSettings();
+            setupForms();
+            setupPointPreview();
+            
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+        });
+
+        async function loadSettings() {
+            showLoading();
+            
+            try {
+                const settings = await getSettings();
+
+                document.getElementById('pointRate').value = settings.pointRate;
+                document.getElementById('minPurchase').value = settings.minPurchase;
+                document.getElementById('maxPointsPerTransaction').value = settings.maxPointsPerTransaction;
+                document.getElementById('roundPoints').checked = settings.roundPoints;
+                document.getElementById('businessName').value = settings.businessName;
+                document.getElementById('businessPhone').value = settings.businessPhone;
+                document.getElementById('currency').value = settings.currency;
+                document.getElementById('enableNotifications').checked = settings.enableNotifications;
+
+                updatePointPreview();
+
+            } catch (error) {
+                console.error('Error loading settings:', error);
+                showToast('حدث خطأ في تحميل الإعدادات', 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function setupForms() {
+            // Points settings form
+            document.getElementById('pointsSettingsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await savePointsSettings();
+            });
+
+            // Account settings form
+            document.getElementById('accountSettingsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await updatePassword();
+            });
+
+            // System settings form
+            document.getElementById('systemSettingsForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await saveSystemSettings();
+            });
+        }
+
+        function setupPointPreview() {
+            document.getElementById('pointRate').addEventListener('input', updatePointPreview);
+            document.getElementById('roundPoints').addEventListener('change', updatePointPreview);
+        }
+
+        function updatePointPreview() {
+            const rate = parseFloat(document.getElementById('pointRate').value) || 10;
+            const round = document.getElementById('roundPoints').checked;
+            const amount = 100;
+            let points = amount / rate;
+            
+            if (round) {
+                points = Math.floor(points);
+            }
+            
+            document.getElementById('previewPoints').textContent = `${points} نقطة`;
+        }
+
+        async function savePointsSettings() {
+            showLoading();
+            
+            const settings = {
+                pointRate: parseFloat(document.getElementById('pointRate').value),
+                minPurchase: parseFloat(document.getElementById('minPurchase').value),
+                maxPointsPerTransaction: parseInt(document.getElementById('maxPointsPerTransaction').value),
+                roundPoints: document.getElementById('roundPoints').checked
+            };
+
+            try {
+                await updateSettings(settings);
+                
+                hideLoading();
+                showToast('تم حفظ إعدادات النقاط بنجاح', 'success');
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Error saving points settings:', error);
+                showToast('حدث خطأ في حفظ الإعدادات', 'error');
+            }
+        }
+
+        async function updatePassword() {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword || !confirmPassword) {
+                showToast('الرجاء ملء جميع الحقول', 'error');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showToast('كلمة المرور الجديدة غير متطابقة', 'error');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showToast('كلمة المرور يجب أن تكون 6 أحرف على الأقل', 'error');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                // TODO: Replace with actual backend API call
+                // await changePassword(currentPassword, newPassword);
+                
+                await new Promise(resolve => setTimeout(resolve, 1000));
+                
+                hideLoading();
+                showToast('تم تحديث كلمة المرور بنجاح', 'success');
+                document.getElementById('accountSettingsForm').reset();
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Error updating password:', error);
+                showToast('حدث خطأ في تحديث كلمة المرور', 'error');
+            }
+        }
+
+        async function saveSystemSettings() {
+            showLoading();
+            
+            const settings = {
+                businessName: document.getElementById('businessName').value,
+                businessPhone: document.getElementById('businessPhone').value,
+                currency: document.getElementById('currency').value,
+                enableNotifications: document.getElementById('enableNotifications').checked
+            };
+
+            try {
+                await updateSystemSettings(settings);
+                
+                hideLoading();
+                showToast('تم حفظ إعدادات النظام بنجاح', 'success');
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Error saving system settings:', error);
+                showToast('حدث خطأ في حفظ الإعدادات', 'error');
+            }
+        }
+
+        function confirmResetData() {
+            document.getElementById('confirmModal').style.display = 'flex';
+        }
+
+        function closeConfirmModal() {
+            document.getElementById('confirmModal').style.display = 'none';
+        }
+
+        async function executeReset() {
+            closeConfirmModal();
+            showLoading();
+
+            try {
+                await resetAllData();
+                
+                hideLoading();
+                showToast('تم حذف جميع البيانات بنجاح', 'success');
+                setTimeout(() => window.location.reload(), 800);
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Error resetting data:', error);
+                showToast('حدث خطأ في حذف البيانات', 'error');
+            }
+        }
+    </script>
+</body>
+</html>

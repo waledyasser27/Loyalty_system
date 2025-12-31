@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>استبدال النقاط - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item active">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="content-header">
+                <h1>استبدال النقاط</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <div class="form-container">
+                <div class="form-card">
+                    <form id="redeemForm" class="transaction-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="customerPhone">رقم هاتف العميل *</label>
+                                <input 
+                                    type="tel" 
+                                    id="customerPhone" 
+                                    name="customerPhone" 
+                                    required 
+                                    placeholder="05xxxxxxxx"
+                                    pattern="^05[0-9]{8}$"
+                                    maxlength="10"
+                                >
+                                <small class="form-help">أدخل رقم الهاتف بصيغة: 05xxxxxxxx</small>
+                            </div>
+                            <div class="form-group">
+                                <label for="customerName">اسم العميل</label>
+                                <input type="text" id="customerName" name="customerName" readonly placeholder="---">
+                                <small class="form-help">سيتم جلب البيانات تلقائياً</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="currentPoints">الرصيد الحالي</label>
+                                <input type="number" id="currentPoints" name="currentPoints" readonly placeholder="0">
+                            </div>
+                            <div class="form-group">
+                                <label for="pointsToRedeem">عدد النقاط المطلوب استبدالها *</label>
+                                <input type="number" id="pointsToRedeem" name="pointsToRedeem" required min="1" step="1" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">ملاحظات (اختياري)</label>
+                            <textarea id="notes" name="notes" rows="3" placeholder="سبب الاستبدال أو ملاحظات إضافية..."></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <span>استبدال</span>
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <span>إعادة تعيين</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="summary-card">
+                    <h3>ملخص العملية</h3>
+                    <div class="summary-item">
+                        <span>رقم الهاتف:</span>
+                        <strong id="summaryPhone">---</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>اسم العميل:</span>
+                        <strong id="summaryName">---</strong>
+                    </div>
+                    <div class="summary-item highlight">
+                        <span>نقاط الاستبدال:</span>
+                        <strong id="summaryPoints">0 نقطة</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>الرصيد بعد الاستبدال:</span>
+                        <strong id="summaryAfter">0 نقطة</strong>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <div id="successModal" class="modal" style="display: none;">
+        <div class="modal-content success">
+            <div class="modal-icon">✓</div>
+            <h2>تمت العملية بنجاح!</h2>
+            <p>تم استبدال النقاط وتحديث رصيد العميل</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeSuccessModal()">موافق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        checkAuth();
+
+        let currentCustomer = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+
+            setupHandlers();
+        });
+
+        function setupHandlers() {
+            const phoneInput = document.getElementById('customerPhone');
+            const pointsInput = document.getElementById('pointsToRedeem');
+
+            phoneInput.addEventListener('blur', async () => {
+                const phone = phoneInput.value.trim();
+                currentCustomer = null;
+                clearCustomerInfo();
+
+                if (!phone || !isValidSaudiPhone(phone)) {
+                    updateSummary();
+                    return;
+                }
+
+                showLoading();
+                try {
+                    const customer = await getCustomerByPhone(phone);
+                    if (!customer) {
+                        showToast('العميل غير موجود. قم بإضافة معاملة أولاً لتسجيله.', 'error');
+                        updateSummary();
+                        return;
+                    }
+
+                    currentCustomer = customer;
+                    document.getElementById('customerName').value = customer.name;
+                    document.getElementById('currentPoints').value = customer.points || 0;
+                    updateSummary();
+                } catch (e) {
+                    console.error(e);
+                    showToast('حدث خطأ أثناء جلب بيانات العميل', 'error');
+                } finally {
+                    hideLoading();
+                }
+            });
+
+            pointsInput.addEventListener('input', () => {
+                updateSummary();
+            });
+
+            document.getElementById('redeemForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await submitRedeem();
+            });
+
+            document.getElementById('redeemForm').addEventListener('reset', () => {
+                currentCustomer = null;
+                setTimeout(() => {
+                    clearCustomerInfo();
+                    updateSummary();
+                }, 0);
+            });
+        }
+
+        function clearCustomerInfo() {
+            document.getElementById('customerName').value = '';
+            document.getElementById('currentPoints').value = '';
+        }
+
+        function updateSummary() {
+            const phone = document.getElementById('customerPhone').value.trim();
+            const pointsToRedeem = Number(document.getElementById('pointsToRedeem').value) || 0;
+            const currentPoints = currentCustomer ? (Number(currentCustomer.points) || 0) : 0;
+
+            document.getElementById('summaryPhone').textContent = phone || '---';
+            document.getElementById('summaryName').textContent = currentCustomer?.name || '---';
+            document.getElementById('summaryPoints').textContent = `${formatNumber(pointsToRedeem)} نقطة`;
+            document.getElementById('summaryAfter').textContent = `${formatNumber(Math.max(0, currentPoints - pointsToRedeem))} نقطة`;
+        }
+
+        async function submitRedeem() {
+            const phone = document.getElementById('customerPhone').value.trim();
+            const points = Number(document.getElementById('pointsToRedeem').value);
+            const notes = document.getElementById('notes').value;
+
+            if (!isValidSaudiPhone(phone)) {
+                showToast('رقم الهاتف غير صحيح', 'error');
+                return;
+            }
+            if (!Number.isFinite(points) || points <= 0) {
+                showToast('أدخل عدد نقاط صحيح', 'error');
+                return;
+            }
+
+            showLoading();
+            try {
+                const res = await redeemPoints({ phone, points, notes });
+                currentCustomer = res.customer;
+                document.getElementById('customerName').value = currentCustomer.name;
+                document.getElementById('currentPoints').value = currentCustomer.points;
+                updateSummary();
+                showSuccessModal();
+            } catch (e) {
+                console.error(e);
+                if (String(e?.message) === 'CUSTOMER_NOT_FOUND') {
+                    showToast('العميل غير موجود', 'error');
+                } else if (String(e?.message) === 'INSUFFICIENT_POINTS') {
+                    showToast('نقاط غير كافية', 'error');
+                } else {
+                    showToast('حدث خطأ أثناء استبدال النقاط', 'error');
+                }
+            } finally {
+                hideLoading();
+            }
+        }
+
+        function showSuccessModal() {
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

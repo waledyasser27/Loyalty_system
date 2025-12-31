@@ -1,0 +1,34 @@
+4) قواعد الـBusiness Logic اللي لازم الباك يلتزم بيها (عشان يطلع نفس نتائج الـFront)
+
+رقم الهاتف السعودي: لازم يطابق ^05[0-9]{8}$ 
+
+app
+
+حساب النقاط Earn:
+
+minPurchase: لو المبلغ أقل منه → 0 نقاط
+
+roundPoints: لو true → floor
+
+maxPointsPerTransaction: لو >0 → cap
+(الدالة موجودة في app.js) 
+
+app
+
+Redeem:
+
+لا يسمح باستبدال أكبر من نقاط العميل، ويرجع INSUFFICIENT_POINTS 
+
+app
+
+يسجل Transaction بنقاط سالبة -pointsToRedeem 
+
+app
+
+Cancel Transaction:
+
+يغيّر status إلى canceled + سبب + وقت 
+
+app
+
+ملاحظة مهمة: عندك في الـFront نهج اسمه “recomputeCustomersFromTransactions” لإعادة بناء حالة العملاء من سجل المعاملات (ده أسلم من التعديل المباشر). لو هتعمل DB: خلي المعاملات مصدر الحقيقة، وملخص العميل يتحدث بشكل Transaction-safe.

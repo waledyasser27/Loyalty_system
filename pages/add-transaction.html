@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إضافة معاملة - نظام الولاء</title>
+    <link rel="stylesheet" href="../css/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h2>نظام الولاء</h2>
+                <button class="sidebar-toggle" id="sidebarToggle">☰</button>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard.html" class="nav-item">
+                    <span class="nav-icon">📊</span>
+                    <span class="nav-text">لوحة التحكم</span>
+                </a>
+                <a href="analytics.html" class="nav-item">
+                    <span class="nav-icon">📈</span>
+                    <span class="nav-text">التحليلات المتقدمة</span>
+                </a>
+                <a href="add-transaction.html" class="nav-item active">
+                    <span class="nav-icon">➕</span>
+                    <span class="nav-text">إضافة معاملة</span>
+                </a>
+                <a href="redeem-points.html" class="nav-item">
+                    <span class="nav-icon">🎁</span>
+                    <span class="nav-text">استبدال النقاط</span>
+                </a>
+                <a href="send-offers.html" class="nav-item">
+                    <span class="nav-icon">📣</span>
+                    <span class="nav-text">إرسال العروض</span>
+                </a>
+                <a href="customers.html" class="nav-item">
+                    <span class="nav-icon">👥</span>
+                    <span class="nav-text">العملاء</span>
+                </a>
+                <a href="transactions.html" class="nav-item">
+                    <span class="nav-icon">📝</span>
+                    <span class="nav-text">المعاملات</span>
+                </a>
+                <a href="settings.html" class="nav-item">
+                    <span class="nav-icon">⚙️</span>
+                    <span class="nav-text">الإعدادات</span>
+                </a>
+                <a href="#" class="nav-item" id="logoutBtn">
+                    <span class="nav-icon">🚪</span>
+                    <span class="nav-text">تسجيل الخروج</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <h1>إضافة معاملة جديدة</h1>
+                <div class="user-info">
+                    <span id="currentUser">المسؤول</span>
+                </div>
+            </header>
+
+            <!-- Transaction Form -->
+            <div class="form-container">
+                <div class="form-card">
+                    <form id="transactionForm" class="transaction-form">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="customerPhone">رقم هاتف العميل *</label>
+                                <input 
+                                    type="tel" 
+                                    id="customerPhone" 
+                                    name="customerPhone" 
+                                    required 
+                                    placeholder="05xxxxxxxx"
+                                    pattern="^05[0-9]{8}$"
+                                    maxlength="10"
+                                >
+                                <small class="form-help">أدخل رقم الهاتف بصيغة: 05xxxxxxxx</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="customerName">اسم العميل (اختياري)</label>
+                                <input 
+                                    type="text" 
+                                    id="customerName" 
+                                    name="customerName" 
+                                    placeholder="الاسم الكامل"
+                                >
+                                <small class="form-help">سيتم جلب الاسم تلقائياً إذا كان العميل مسجل</small>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="amount">المبلغ (ريال سعودي) *</label>
+                                <input 
+                                    type="number" 
+                                    id="amount" 
+                                    name="amount" 
+                                    required 
+                                    min="0" 
+                                    step="0.01"
+                                    placeholder="0.00"
+                                >
+                            </div>
+
+                            <div class="form-group">
+                                <label for="pointsEarned">النقاط المكتسبة</label>
+                                <input 
+                                    type="number" 
+                                    id="pointsEarned" 
+                                    name="pointsEarned" 
+                                    readonly
+                                    placeholder="0"
+                                >
+                                <small class="form-help" id="pointRateInfo">معدل النقاط: كل 10 ريال = 1 نقطة</small>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="notes">ملاحظات (اختياري)</label>
+                            <textarea 
+                                id="notes" 
+                                name="notes" 
+                                rows="3"
+                                placeholder="أضف أي ملاحظات إضافية هنا..."
+                            ></textarea>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="submit" class="btn btn-primary">
+                                <span>إضافة المعاملة</span>
+                            </button>
+                            <button type="reset" class="btn btn-secondary">
+                                <span>إعادة تعيين</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Summary Card -->
+                <div class="summary-card">
+                    <h3>ملخص المعاملة</h3>
+                    <div class="summary-item">
+                        <span>رقم الهاتف:</span>
+                        <strong id="summaryPhone">---</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>اسم العميل:</span>
+                        <strong id="summaryName">---</strong>
+                    </div>
+                    <div class="summary-item">
+                        <span>المبلغ:</span>
+                        <strong id="summaryAmount">0.00 ريال</strong>
+                    </div>
+                    <div class="summary-item highlight">
+                        <span>النقاط المكتسبة:</span>
+                        <strong id="summaryPoints">0 نقطة</strong>
+                    </div>
+                    <div class="summary-info">
+                        <p>💡 سيتم إضافة النقاط إلى رصيد العميل تلقائياً</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay" style="display: none;">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="toast"></div>
+
+    <!-- Success Modal -->
+    <div id="successModal" class="modal" style="display: none;">
+        <div class="modal-content success">
+            <div class="modal-icon">✓</div>
+            <h2>تمت الإضافة بنجاح!</h2>
+            <p>تم إضافة المعاملة وتحديث نقاط العميل</p>
+            <div class="modal-actions">
+                <button class="btn btn-primary" onclick="closeSuccessModal()">موافق</button>
+                <button class="btn btn-secondary" onclick="addAnother()">إضافة معاملة أخرى</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../js/app.js"></script>
+    <script>
+        // Check authentication
+        checkAuth();
+
+        let settings = null;
+
+        document.addEventListener('DOMContentLoaded', () => {
+            setupSidebar();
+            setupLogout();
+            loadSettings();
+            setupFormHandlers();
+            
+            const username = localStorage.getItem('username') || 'المسؤول';
+            document.getElementById('currentUser').textContent = username;
+        });
+
+        async function loadSettings() {
+            try {
+                settings = await getSettings();
+                document.getElementById('pointRateInfo').textContent = `معدل النقاط: كل ${settings.pointRate} ريال = 1 نقطة`;
+            } catch (error) {
+                console.error('Error loading settings:', error);
+            }
+        }
+
+        function setupFormHandlers() {
+            const phoneInput = document.getElementById('customerPhone');
+            const amountInput = document.getElementById('amount');
+            const pointsInput = document.getElementById('pointsEarned');
+            const nameInput = document.getElementById('customerName');
+
+            // Phone number lookup
+            phoneInput.addEventListener('blur', async () => {
+                const phone = phoneInput.value.trim();
+                if (phone && /^05[0-9]{8}$/.test(phone)) {
+                    showLoading();
+                    try {
+                        const customer = await getCustomerByPhone(phone);
+                        if (customer) {
+                            nameInput.value = customer.name;
+                        }
+                    } catch (error) {
+                        console.error('Error fetching customer:', error);
+                    } finally {
+                        hideLoading();
+                    }
+                }
+                updateSummary();
+            });
+
+            // Auto-calculate points
+            amountInput.addEventListener('input', () => {
+                const amount = parseFloat(amountInput.value) || 0;
+                const points = calculateEarnedPoints(amount);
+                pointsInput.value = points;
+                updateSummary();
+            });
+
+            // Form submission
+            document.getElementById('transactionForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                await handleSubmit();
+            });
+        }
+
+        function updateSummary() {
+            const phone = document.getElementById('customerPhone').value;
+            const name = document.getElementById('customerName').value || '---';
+            const amount = parseFloat(document.getElementById('amount').value) || 0;
+            const points = Number(document.getElementById('pointsEarned').value) || 0;
+
+            document.getElementById('summaryPhone').textContent = phone || '---';
+            document.getElementById('summaryName').textContent = name;
+            document.getElementById('summaryAmount').textContent = formatCurrency(amount);
+            document.getElementById('summaryPoints').textContent = `${formatNumber(points)} نقطة`;
+        }
+
+        async function handleSubmit() {
+            showLoading();
+            
+            const formData = {
+                phone: document.getElementById('customerPhone').value,
+                name: document.getElementById('customerName').value,
+                amount: parseFloat(document.getElementById('amount').value),
+                notes: document.getElementById('notes').value
+            };
+
+            try {
+                await addTransaction(formData);
+                
+                hideLoading();
+                showSuccessModal();
+                
+            } catch (error) {
+                hideLoading();
+                console.error('Error adding transaction:', error);
+                const code = String(error?.message || '');
+                if (code === 'INVALID_PHONE') {
+                    showToast('رقم الهاتف غير صحيح', 'error');
+                } else if (code === 'INVALID_AMOUNT') {
+                    showToast('المبلغ غير صحيح', 'error');
+                } else {
+                    showToast('حدث خطأ في إضافة المعاملة', 'error');
+                }
+            }
+        }
+
+        function showSuccessModal() {
+            document.getElementById('successModal').style.display = 'flex';
+        }
+
+        function closeSuccessModal() {
+            document.getElementById('successModal').style.display = 'none';
+            document.getElementById('transactionForm').reset();
+            updateSummary();
+        }
+
+        function addAnother() {
+            closeSuccessModal();
+        }
+    </script>
+</body>
+</html>
